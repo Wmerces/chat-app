@@ -1,0 +1,991 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Mensagens</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            box-sizing: border-box;
+        }
+
+        .message-bubble {
+            max-width: 70%;
+            word-wrap: break-word;
+        }
+
+        .scroll-container {
+            scrollbar-width: thin;
+            scrollbar-color: #cbd5e1 #f1f5f9;
+        }
+
+        .scroll-container::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .scroll-container::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+
+        .scroll-container::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+
+<body class="bg-gradient-to-br from-blue-50 to-indigo-100 min-h-screen">
+    <!-- Container Principal -->
+    <div id="app" class="min-h-screen">
+
+        <!-- Tela de Login -->
+        <div id="loginScreen" class="flex items-center justify-center min-h-screen">
+            <div class="bg-white rounded-2xl shadow-xl p-8 w-full max-w-md">
+                <div class="text-center mb-8">
+                    <div class="bg-blue-600 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <span class="text-white text-2xl">💬</span>
+                    </div>
+                    <h1 class="text-2xl font-bold text-gray-800">Sistema de Mensagens</h1>
+                    <p class="text-gray-600 mt-2">Faça login para continuar</p>
+                </div>
+
+                <form id="loginForm" class="space-y-6">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Email</label>
+                        <input type="email" id="loginEmail" required
+                            class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Senha</label>
+                        <input type="password" id="loginPassword" required
+                            class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                    </div>
+                    <button type="submit"
+                        class="w-full bg-blue-600 text-white py-3 rounded-lg hover:bg-blue-700 transition duration-200 font-medium">
+                        Entrar
+                    </button>
+                </form>
+
+                <div class="mt-6 text-center">
+                    <button id="showRegisterBtn" class="text-blue-600 hover:text-blue-800 font-medium">
+                        Não tem conta? Cadastre-se
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tela de Cadastro -->
+        <div id="registerScreen" class="hidden flex items-center justify-center min-h-screen">
+            <div class="bg-white rounded-2xl shadow-xl p-8 w-full max-w-md">
+                <div class="text-center mb-8">
+                    <div class="bg-green-600 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <span class="text-white text-2xl">👤</span>
+                    </div>
+                    <h1 class="text-2xl font-bold text-gray-800">Criar Conta</h1>
+                    <p class="text-gray-600 mt-2">Preencha os dados abaixo</p>
+                </div>
+
+                <form id="registerForm" class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Nome Completo</label>
+                        <input type="text" id="registerName" required
+                            class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Email</label>
+                        <input type="email" id="registerEmail" required
+                            class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Senha</label>
+                        <input type="password" id="registerPassword" required
+                            class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Confirmar Senha</label>
+                        <input type="password" id="confirmPassword" required
+                            class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent">
+                    </div>
+                    <button type="submit"
+                        class="w-full bg-green-600 text-white py-3 rounded-lg hover:bg-green-700 transition duration-200 font-medium">
+                        Criar Conta
+                    </button>
+                </form>
+
+                <div class="mt-6 text-center">
+                    <button id="showLoginBtn" class="text-green-600 hover:text-green-800 font-medium">
+                        Já tem conta? Faça login
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Interface Principal -->
+        <div id="mainInterface" class="hidden h-screen flex">
+            <!-- Sidebar -->
+            <div class="w-80 bg-white border-r border-gray-200 flex flex-col">
+                <!-- Header do Sidebar -->
+                <div class="p-4 border-b border-gray-200 bg-gray-50">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-10 h-10 bg-blue-600 rounded-full flex items-center justify-center">
+                                <span class="text-white font-medium" id="userInitials">U</span>
+                            </div>
+                            <div>
+                                <h2 class="font-semibold text-gray-800" id="userName">Usuário</h2>
+                                <p class="text-sm text-gray-600" id="userRole">Usuário</p>
+                            </div>
+                        </div>
+                        <div class="flex space-x-2">
+                            <button id="settingsBtn" class="p-2 text-gray-600 hover:bg-gray-200 rounded-lg">
+                                ⚙️
+                            </button>
+                            <button id="logoutBtn" class="p-2 text-gray-600 hover:bg-gray-200 rounded-lg">
+                                🚪
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Botões de Ação -->
+                <div class="p-4 border-b border-gray-200">
+                    <div class="flex space-x-2">
+                        <button id="newChatBtn"
+                            class="flex-1 bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition duration-200 text-sm">
+                            Nova Conversa
+                        </button>
+                        <button id="newGroupBtn"
+                            class="flex-1 bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition duration-200 text-sm">
+                            Novo Grupo
+                        </button>
+                    </div>
+                    <button id="adminPanelBtn"
+                        class="hidden w-full mt-2 bg-purple-600 text-white px-4 py-2 rounded-lg hover:bg-purple-700 transition duration-200 text-sm">
+                        Painel Admin
+                    </button>
+                </div>
+
+                <!-- Lista de Conversas -->
+                <div class="flex-1 overflow-y-auto scroll-container">
+                    <div id="chatList" class="p-2">
+                        <!-- Conversas serão inseridas aqui -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Área de Chat -->
+            <div class="flex-1 flex flex-col">
+                <!-- Header do Chat -->
+                <div id="chatHeader" class="hidden p-4 border-b border-gray-200 bg-white">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-10 h-10 bg-gray-400 rounded-full flex items-center justify-center">
+                            <span class="text-white font-medium" id="chatInitials">C</span>
+                        </div>
+                        <div>
+                            <h3 class="font-semibold text-gray-800" id="chatName">Conversa</h3>
+                            <p class="text-sm text-gray-600" id="chatStatus">Online</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Área de Mensagens -->
+                <div id="messagesArea" class="flex-1 overflow-y-auto scroll-container p-4 bg-gray-50">
+                    <div id="welcomeMessage" class="flex items-center justify-center h-full">
+                        <div class="text-center text-gray-500">
+                            <div class="text-6xl mb-4">💬</div>
+                            <h3 class="text-xl font-medium mb-2">Bem-vindo ao Sistema de Mensagens</h3>
+                            <p>Selecione uma conversa ou inicie uma nova para começar</p>
+                        </div>
+                    </div>
+                    <div id="messagesList" class="hidden space-y-4">
+                        <!-- Mensagens serão inseridas aqui -->
+                    </div>
+                </div>
+
+                <!-- Input de Mensagem -->
+                <div id="messageInput" class="hidden p-4 border-t border-gray-200 bg-white">
+                    <form id="messageForm" class="flex space-x-3">
+                        <input type="text" id="messageText" placeholder="Digite sua mensagem..."
+                            class="flex-1 px-4 py-3 border border-gray-300 rounded-full focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                        <button type="submit"
+                            class="bg-blue-600 text-white px-6 py-3 rounded-full hover:bg-blue-700 transition duration-200">
+                            Enviar
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal de Configurações -->
+        <div id="settingsModal"
+            class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+            <div class="bg-white rounded-2xl p-6 w-full max-w-md">
+                <div class="flex items-center justify-between mb-6">
+                    <h3 class="text-xl font-semibold">Configurações</h3>
+                    <button id="closeSettingsBtn" class="text-gray-500 hover:text-gray-700">✕</button>
+                </div>
+
+                <form id="changePasswordForm" class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Senha Atual</label>
+                        <input type="password" id="currentPassword" required
+                            class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Nova Senha</label>
+                        <input type="password" id="newPassword" required
+                            class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Confirmar Nova Senha</label>
+                        <input type="password" id="confirmNewPassword" required
+                            class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                    </div>
+                    <button type="submit"
+                        class="w-full bg-blue-600 text-white py-3 rounded-lg hover:bg-blue-700 transition duration-200">
+                        Alterar Senha
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Modal Nova Conversa -->
+        <div id="newChatModal"
+            class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+            <div class="bg-white rounded-2xl p-6 w-full max-w-md">
+                <div class="flex items-center justify-between mb-6">
+                    <h3 class="text-xl font-semibold">Nova Conversa</h3>
+                    <button id="closeNewChatBtn" class="text-gray-500 hover:text-gray-700">✕</button>
+                </div>
+
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Selecionar Usuário</label>
+                        <select id="userSelect"
+                            class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                            <option value="">Escolha um usuário...</option>
+                        </select>
+                    </div>
+                    <button id="startChatBtn"
+                        class="w-full bg-blue-600 text-white py-3 rounded-lg hover:bg-blue-700 transition duration-200">
+                        Iniciar Conversa
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal Novo Grupo -->
+        <div id="newGroupModal"
+            class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+            <div class="bg-white rounded-2xl p-6 w-full max-w-md">
+                <div class="flex items-center justify-between mb-6">
+                    <h3 class="text-xl font-semibold">Novo Grupo</h3>
+                    <button id="closeNewGroupBtn" class="text-gray-500 hover:text-gray-700">✕</button>
+                </div>
+
+                <form id="createGroupForm" class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Nome do Grupo</label>
+                        <input type="text" id="groupName" required
+                            class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Membros</label>
+                        <div id="membersList" class="space-y-2 max-h-40 overflow-y-auto">
+                            <!-- Lista de usuários será inserida aqui -->
+                        </div>
+                    </div>
+                    <button type="submit"
+                        class="w-full bg-green-600 text-white py-3 rounded-lg hover:bg-green-700 transition duration-200">
+                        Criar Grupo
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Painel Admin -->
+        <div id="adminPanel" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+            <div class="bg-white rounded-2xl p-6 w-full max-w-4xl max-h-[90vh] overflow-y-auto">
+                <div class="flex items-center justify-between mb-6">
+                    <h3 class="text-2xl font-semibold">Painel Administrativo</h3>
+                    <button id="closeAdminBtn" class="text-gray-500 hover:text-gray-700 text-xl">✕</button>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <!-- Gerenciar Usuários -->
+                    <div class="bg-gray-50 rounded-lg p-4">
+                        <h4 class="text-lg font-semibold mb-4">Gerenciar Usuários</h4>
+                        <div id="usersList" class="space-y-3">
+                            <!-- Lista de usuários será inserida aqui -->
+                        </div>
+                    </div>
+
+                    <!-- Estatísticas -->
+                    <div class="bg-gray-50 rounded-lg p-4">
+                        <h4 class="text-lg font-semibold mb-4">Estatísticas</h4>
+                        <div class="space-y-3">
+                            <div class="flex justify-between">
+                                <span>Total de Usuários:</span>
+                                <span id="totalUsers" class="font-semibold">0</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span>Usuários Ativos:</span>
+                                <span id="activeUsers" class="font-semibold">0</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span>Total de Grupos:</span>
+                                <span id="totalGroups" class="font-semibold">0</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal Editar Usuário -->
+        <div id="editUserModal"
+            class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+            <div class="bg-white rounded-2xl p-6 w-full max-w-md">
+                <div class="flex items-center justify-between mb-6">
+                    <h3 class="text-xl font-semibold">Editar Usuário</h3>
+                    <button id="closeEditUserBtn" class="text-gray-500 hover:text-gray-700">✕</button>
+                </div>
+
+                <form id="editUserForm" class="space-y-4">
+                    <input type="hidden" id="editUserId">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Nome</label>
+                        <input type="text" id="editUserName" required
+                            class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Email</label>
+                        <input type="email" id="editUserEmail" required
+                            class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Tipo de Usuário</label>
+                        <select id="editUserRole"
+                            class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                            <option value="user">Usuário</option>
+                            <option value="admin">Administrador</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Status</label>
+                        <select id="editUserStatus"
+                            class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                            <option value="active">Ativo</option>
+                            <option value="inactive">Inativo</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Nova Senha (deixe em branco para
+                            manter)</label>
+                        <input type="password" id="editUserPassword"
+                            class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                    </div>
+                    <div class="flex space-x-3">
+                        <button type="submit"
+                            class="flex-1 bg-blue-600 text-white py-3 rounded-lg hover:bg-blue-700 transition duration-200">
+                            Salvar
+                        </button>
+                        <button type="button" id="deleteUserBtn"
+                            class="flex-1 bg-red-600 text-white py-3 rounded-lg hover:bg-red-700 transition duration-200">
+                            Excluir
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Sistema de dados simulado (em produção seria um banco de dados)
+        let users = [
+            {
+                id: 1,
+                name: 'Administrador',
+                email: 'admin@sistema.com',
+                password: 'admin123',
+                role: 'admin',
+                status: 'active'
+            }
+        ];
+
+        let chats = [];
+        let groups = [];
+        let messages = [];
+        let currentUser = null;
+        let currentChat = null;
+        let nextUserId = 2;
+        let nextChatId = 1;
+        let nextGroupId = 1;
+        let nextMessageId = 1;
+
+        // Elementos DOM
+        const loginScreen = document.getElementById('loginScreen');
+        const registerScreen = document.getElementById('registerScreen');
+        const mainInterface = document.getElementById('mainInterface');
+
+        // Inicialização
+        document.addEventListener('DOMContentLoaded', function () {
+            setupEventListeners();
+            showLoginScreen();
+        });
+
+        function setupEventListeners() {
+            // Login e Registro
+            document.getElementById('loginForm').addEventListener('submit', handleLogin);
+            document.getElementById('registerForm').addEventListener('submit', handleRegister);
+            document.getElementById('showRegisterBtn').addEventListener('click', showRegisterScreen);
+            document.getElementById('showLoginBtn').addEventListener('click', showLoginScreen);
+
+            // Interface Principal
+            document.getElementById('logoutBtn').addEventListener('click', handleLogout);
+            document.getElementById('settingsBtn').addEventListener('click', showSettingsModal);
+            document.getElementById('newChatBtn').addEventListener('click', showNewChatModal);
+            document.getElementById('newGroupBtn').addEventListener('click', showNewGroupModal);
+            document.getElementById('adminPanelBtn').addEventListener('click', showAdminPanel);
+
+            // Modais
+            document.getElementById('closeSettingsBtn').addEventListener('click', hideSettingsModal);
+            document.getElementById('closeNewChatBtn').addEventListener('click', hideNewChatModal);
+            document.getElementById('closeNewGroupBtn').addEventListener('click', hideNewGroupModal);
+            document.getElementById('closeAdminBtn').addEventListener('click', hideAdminPanel);
+            document.getElementById('closeEditUserBtn').addEventListener('click', hideEditUserModal);
+
+            // Formulários
+            document.getElementById('changePasswordForm').addEventListener('submit', handleChangePassword);
+            document.getElementById('messageForm').addEventListener('submit', handleSendMessage);
+            document.getElementById('startChatBtn').addEventListener('click', handleStartChat);
+            document.getElementById('createGroupForm').addEventListener('submit', handleCreateGroup);
+            document.getElementById('editUserForm').addEventListener('submit', handleEditUser);
+            document.getElementById('deleteUserBtn').addEventListener('click', handleDeleteUser);
+        }
+
+        // Funções de Navegação
+        function showLoginScreen() {
+            loginScreen.classList.remove('hidden');
+            registerScreen.classList.add('hidden');
+            mainInterface.classList.add('hidden');
+        }
+
+        function showRegisterScreen() {
+            loginScreen.classList.add('hidden');
+            registerScreen.classList.remove('hidden');
+            mainInterface.classList.add('hidden');
+        }
+
+        function showMainInterface() {
+            loginScreen.classList.add('hidden');
+            registerScreen.classList.add('hidden');
+            mainInterface.classList.remove('hidden');
+            updateUserInterface();
+            loadChats();
+        }
+
+        // Autenticação
+        function handleLogin(e) {
+            e.preventDefault();
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+
+            const user = users.find(u => u.email === email && u.password === password);
+
+            if (user && user.status === 'active') {
+                currentUser = user;
+                showMainInterface();
+                showNotification('Login realizado com sucesso!', 'success');
+            } else if (user && user.status === 'inactive') {
+                showNotification('Usuário inativo. Entre em contato com o administrador.', 'error');
+            } else {
+                showNotification('Email ou senha incorretos!', 'error');
+            }
+        }
+
+        function handleRegister(e) {
+            e.preventDefault();
+            const name = document.getElementById('registerName').value;
+            const email = document.getElementById('registerEmail').value;
+            const password = document.getElementById('registerPassword').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+
+            if (password !== confirmPassword) {
+                showNotification('As senhas não coincidem!', 'error');
+                return;
+            }
+
+            if (users.find(u => u.email === email)) {
+                showNotification('Este email já está cadastrado!', 'error');
+                return;
+            }
+
+            const newUser = {
+                id: nextUserId++,
+                name: name,
+                email: email,
+                password: password,
+                role: 'user',
+                status: 'active'
+            };
+
+            users.push(newUser);
+            showNotification('Conta criada com sucesso! Faça login para continuar.', 'success');
+            showLoginScreen();
+
+            // Limpar formulário
+            document.getElementById('registerForm').reset();
+        }
+
+        function handleLogout() {
+            currentUser = null;
+            currentChat = null;
+            showLoginScreen();
+            document.getElementById('loginForm').reset();
+        }
+
+        // Interface do Usuário
+        function updateUserInterface() {
+            if (!currentUser) return;
+
+            document.getElementById('userName').textContent = currentUser.name;
+            document.getElementById('userRole').textContent = currentUser.role === 'admin' ? 'Administrador' : 'Usuário';
+            document.getElementById('userInitials').textContent = currentUser.name.charAt(0).toUpperCase();
+
+            // Mostrar botão admin se for administrador
+            if (currentUser.role === 'admin') {
+                document.getElementById('adminPanelBtn').classList.remove('hidden');
+            } else {
+                document.getElementById('adminPanelBtn').classList.add('hidden');
+            }
+        }
+
+        // Gerenciamento de Chats
+        function loadChats() {
+            const chatList = document.getElementById('chatList');
+            chatList.innerHTML = '';
+
+            // Carregar conversas individuais
+            const userChats = chats.filter(chat =>
+                chat.participants.includes(currentUser.id)
+            );
+
+            // Carregar grupos
+            const userGroups = groups.filter(group =>
+                group.members.includes(currentUser.id)
+            );
+
+            [...userChats, ...userGroups].forEach(chat => {
+                const chatElement = createChatElement(chat);
+                chatList.appendChild(chatElement);
+            });
+        }
+
+        function createChatElement(chat) {
+            const div = document.createElement('div');
+            div.className = 'p-3 hover:bg-gray-100 cursor-pointer rounded-lg transition duration-200';
+            div.onclick = () => openChat(chat);
+
+            let chatName, chatInitials;
+            if (chat.type === 'group') {
+                chatName = chat.name;
+                chatInitials = chat.name.charAt(0).toUpperCase();
+            } else {
+                const otherUserId = chat.participants.find(id => id !== currentUser.id);
+                const otherUser = users.find(u => u.id === otherUserId);
+                chatName = otherUser ? otherUser.name : 'Usuário Desconhecido';
+                chatInitials = chatName.charAt(0).toUpperCase();
+            }
+
+            const lastMessage = messages
+                .filter(m => m.chatId === chat.id)
+                .sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp))[0];
+
+            div.innerHTML = `
+                <div class="flex items-center space-x-3">
+                    <div class="w-12 h-12 ${chat.type === 'group' ? 'bg-green-500' : 'bg-blue-500'} rounded-full flex items-center justify-center">
+                        <span class="text-white font-medium">${chatInitials}</span>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <h4 class="font-medium text-gray-900 truncate">${chatName}</h4>
+                        <p class="text-sm text-gray-600 truncate">
+                            ${lastMessage ? lastMessage.content : 'Nenhuma mensagem ainda'}
+                        </p>
+                    </div>
+                </div>
+            `;
+
+            return div;
+        }
+
+        function openChat(chat) {
+            currentChat = chat;
+
+            // Atualizar header do chat
+            const chatHeader = document.getElementById('chatHeader');
+            const chatName = document.getElementById('chatName');
+            const chatInitials = document.getElementById('chatInitials');
+
+            let displayName;
+            if (chat.type === 'group') {
+                displayName = chat.name;
+                chatInitials.textContent = chat.name.charAt(0).toUpperCase();
+            } else {
+                const otherUserId = chat.participants.find(id => id !== currentUser.id);
+                const otherUser = users.find(u => u.id === otherUserId);
+                displayName = otherUser ? otherUser.name : 'Usuário Desconhecido';
+                chatInitials.textContent = displayName.charAt(0).toUpperCase();
+            }
+
+            chatName.textContent = displayName;
+
+            // Mostrar elementos do chat
+            document.getElementById('welcomeMessage').classList.add('hidden');
+            chatHeader.classList.remove('hidden');
+            document.getElementById('messagesList').classList.remove('hidden');
+            document.getElementById('messageInput').classList.remove('hidden');
+
+            loadMessages();
+        }
+
+        function loadMessages() {
+            if (!currentChat) return;
+
+            const messagesList = document.getElementById('messagesList');
+            messagesList.innerHTML = '';
+
+            const chatMessages = messages
+                .filter(m => m.chatId === currentChat.id)
+                .sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp));
+
+            chatMessages.forEach(message => {
+                const messageElement = createMessageElement(message);
+                messagesList.appendChild(messageElement);
+            });
+
+            // Scroll para a última mensagem
+            messagesList.scrollTop = messagesList.scrollHeight;
+        }
+
+        function createMessageElement(message) {
+            const div = document.createElement('div');
+            const isOwnMessage = message.senderId === currentUser.id;
+            const sender = users.find(u => u.id === message.senderId);
+
+            div.className = `flex ${isOwnMessage ? 'justify-end' : 'justify-start'}`;
+
+            div.innerHTML = `
+                <div class="message-bubble ${isOwnMessage ? 'bg-blue-600 text-white' : 'bg-white border'} rounded-2xl px-4 py-2">
+                    ${!isOwnMessage && currentChat.type === 'group' ? `<p class="text-xs font-medium mb-1 ${isOwnMessage ? 'text-blue-200' : 'text-gray-600'}">${sender ? sender.name : 'Usuário'}</p>` : ''}
+                    <p class="text-sm">${message.content}</p>
+                    <p class="text-xs mt-1 ${isOwnMessage ? 'text-blue-200' : 'text-gray-500'}">
+                        ${new Date(message.timestamp).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}
+                    </p>
+                </div>
+            `;
+
+            return div;
+        }
+
+        function handleSendMessage(e) {
+            e.preventDefault();
+            if (!currentChat) return;
+
+            const messageText = document.getElementById('messageText');
+            const content = messageText.value.trim();
+
+            if (!content) return;
+
+            const message = {
+                id: nextMessageId++,
+                chatId: currentChat.id,
+                senderId: currentUser.id,
+                content: content,
+                timestamp: new Date().toISOString()
+            };
+
+            messages.push(message);
+            messageText.value = '';
+
+            loadMessages();
+            loadChats(); // Atualizar lista de chats com última mensagem
+        }
+
+        // Modais
+        function showSettingsModal() {
+            document.getElementById('settingsModal').classList.remove('hidden');
+        }
+
+        function hideSettingsModal() {
+            document.getElementById('settingsModal').classList.add('hidden');
+            document.getElementById('changePasswordForm').reset();
+        }
+
+        function showNewChatModal() {
+            const userSelect = document.getElementById('userSelect');
+            userSelect.innerHTML = '<option value="">Escolha um usuário...</option>';
+
+            users.filter(u => u.id !== currentUser.id && u.status === 'active').forEach(user => {
+                const option = document.createElement('option');
+                option.value = user.id;
+                option.textContent = user.name;
+                userSelect.appendChild(option);
+            });
+
+            document.getElementById('newChatModal').classList.remove('hidden');
+        }
+
+        function hideNewChatModal() {
+            document.getElementById('newChatModal').classList.add('hidden');
+        }
+
+        function showNewGroupModal() {
+            const membersList = document.getElementById('membersList');
+            membersList.innerHTML = '';
+
+            users.filter(u => u.id !== currentUser.id && u.status === 'active').forEach(user => {
+                const div = document.createElement('div');
+                div.className = 'flex items-center space-x-2';
+                div.innerHTML = `
+                    <input type="checkbox" id="member_${user.id}" value="${user.id}" class="rounded">
+                    <label for="member_${user.id}" class="text-sm">${user.name}</label>
+                `;
+                membersList.appendChild(div);
+            });
+
+            document.getElementById('newGroupModal').classList.remove('hidden');
+        }
+
+        function hideNewGroupModal() {
+            document.getElementById('newGroupModal').classList.add('hidden');
+            document.getElementById('createGroupForm').reset();
+        }
+
+        function handleChangePassword(e) {
+            e.preventDefault();
+            const currentPassword = document.getElementById('currentPassword').value;
+            const newPassword = document.getElementById('newPassword').value;
+            const confirmNewPassword = document.getElementById('confirmNewPassword').value;
+
+            if (currentUser.password !== currentPassword) {
+                showNotification('Senha atual incorreta!', 'error');
+                return;
+            }
+
+            if (newPassword !== confirmNewPassword) {
+                showNotification('As novas senhas não coincidem!', 'error');
+                return;
+            }
+
+            currentUser.password = newPassword;
+            const userIndex = users.findIndex(u => u.id === currentUser.id);
+            users[userIndex] = currentUser;
+
+            showNotification('Senha alterada com sucesso!', 'success');
+            hideSettingsModal();
+        }
+
+        function handleStartChat(e) {
+            e.preventDefault();
+            const selectedUserId = parseInt(document.getElementById('userSelect').value);
+
+            if (!selectedUserId) {
+                showNotification('Selecione um usuário!', 'error');
+                return;
+            }
+
+            // Verificar se já existe uma conversa
+            const existingChat = chats.find(chat =>
+                chat.participants.includes(currentUser.id) &&
+                chat.participants.includes(selectedUserId) &&
+                chat.participants.length === 2
+            );
+
+            if (existingChat) {
+                openChat(existingChat);
+                hideNewChatModal();
+                return;
+            }
+
+            // Criar nova conversa
+            const newChat = {
+                id: nextChatId++,
+                type: 'private',
+                participants: [currentUser.id, selectedUserId],
+                createdAt: new Date().toISOString()
+            };
+
+            chats.push(newChat);
+            loadChats();
+            openChat(newChat);
+            hideNewChatModal();
+            showNotification('Conversa iniciada!', 'success');
+        }
+
+        function handleCreateGroup(e) {
+            e.preventDefault();
+            const groupName = document.getElementById('groupName').value;
+            const selectedMembers = Array.from(document.querySelectorAll('#membersList input:checked'))
+                .map(input => parseInt(input.value));
+
+            if (selectedMembers.length === 0) {
+                showNotification('Selecione pelo menos um membro!', 'error');
+                return;
+            }
+
+            const newGroup = {
+                id: nextGroupId++,
+                type: 'group',
+                name: groupName,
+                members: [currentUser.id, ...selectedMembers],
+                createdBy: currentUser.id,
+                createdAt: new Date().toISOString()
+            };
+
+            groups.push(newGroup);
+            loadChats();
+            openChat(newGroup);
+            hideNewGroupModal();
+            showNotification('Grupo criado com sucesso!', 'success');
+        }
+
+        // Painel Admin
+        function showAdminPanel() {
+            if (currentUser.role !== 'admin') return;
+
+            loadUsersList();
+            updateStats();
+            document.getElementById('adminPanel').classList.remove('hidden');
+        }
+
+        function hideAdminPanel() {
+            document.getElementById('adminPanel').classList.add('hidden');
+        }
+
+        function loadUsersList() {
+            const usersList = document.getElementById('usersList');
+            usersList.innerHTML = '';
+
+            users.forEach(user => {
+                const div = document.createElement('div');
+                div.className = 'flex items-center justify-between p-3 bg-white rounded-lg border';
+                div.innerHTML = `
+                    <div>
+                        <h5 class="font-medium">${user.name}</h5>
+                        <p class="text-sm text-gray-600">${user.email}</p>
+                        <span class="text-xs px-2 py-1 rounded-full ${user.status === 'active' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}">
+                            ${user.status === 'active' ? 'Ativo' : 'Inativo'}
+                        </span>
+                        <span class="text-xs px-2 py-1 rounded-full ${user.role === 'admin' ? 'bg-purple-100 text-purple-800' : 'bg-blue-100 text-blue-800'} ml-2">
+                            ${user.role === 'admin' ? 'Admin' : 'Usuário'}
+                        </span>
+                    </div>
+                    <button onclick="editUser(${user.id})" class="bg-blue-600 text-white px-3 py-1 rounded hover:bg-blue-700 text-sm">
+                        Editar
+                    </button>
+                `;
+                usersList.appendChild(div);
+            });
+        }
+
+        function updateStats() {
+            document.getElementById('totalUsers').textContent = users.length;
+            document.getElementById('activeUsers').textContent = users.filter(u => u.status === 'active').length;
+            document.getElementById('totalGroups').textContent = groups.length;
+        }
+
+        function editUser(userId) {
+            const user = users.find(u => u.id === userId);
+            if (!user) return;
+
+            document.getElementById('editUserId').value = user.id;
+            document.getElementById('editUserName').value = user.name;
+            document.getElementById('editUserEmail').value = user.email;
+            document.getElementById('editUserRole').value = user.role;
+            document.getElementById('editUserStatus').value = user.status;
+            document.getElementById('editUserPassword').value = '';
+
+            document.getElementById('editUserModal').classList.remove('hidden');
+        }
+
+        function hideEditUserModal() {
+            document.getElementById('editUserModal').classList.add('hidden');
+            document.getElementById('editUserForm').reset();
+        }
+
+        function handleEditUser(e) {
+            e.preventDefault();
+            const userId = parseInt(document.getElementById('editUserId').value);
+            const name = document.getElementById('editUserName').value;
+            const email = document.getElementById('editUserEmail').value;
+            const role = document.getElementById('editUserRole').value;
+            const status = document.getElementById('editUserStatus').value;
+            const password = document.getElementById('editUserPassword').value;
+
+            const userIndex = users.findIndex(u => u.id === userId);
+            if (userIndex === -1) return;
+
+            // Verificar se email já existe em outro usuário
+            const emailExists = users.find(u => u.email === email && u.id !== userId);
+            if (emailExists) {
+                showNotification('Este email já está sendo usado por outro usuário!', 'error');
+                return;
+            }
+
+            users[userIndex].name = name;
+            users[userIndex].email = email;
+            users[userIndex].role = role;
+            users[userIndex].status = status;
+
+            if (password) {
+                users[userIndex].password = password;
+            }
+
+            loadUsersList();
+            updateStats();
+            hideEditUserModal();
+            showNotification('Usuário atualizado com sucesso!', 'success');
+        }
+
+        function handleDeleteUser() {
+            const userId = parseInt(document.getElementById('editUserId').value);
+
+            if (userId === currentUser.id) {
+                showNotification('Você não pode excluir sua própria conta!', 'error');
+                return;
+            }
+
+            if (confirm('Tem certeza que deseja excluir este usuário? Esta ação não pode ser desfeita.')) {
+                users = users.filter(u => u.id !== userId);
+                loadUsersList();
+                updateStats();
+                hideEditUserModal();
+                showNotification('Usuário excluído com sucesso!', 'success');
+            }
+        }
+
+        // Notificações
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.className = `fixed top-4 right-4 px-6 py-3 rounded-lg text-white z-50 ${type === 'success' ? 'bg-green-600' :
+                    type === 'error' ? 'bg-red-600' : 'bg-blue-600'
+                }`;
+            notification.textContent = message;
+
+            document.body.appendChild(notification);
+
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        }
+
+        // Tornar função editUser global
+        window.editUser = editUser;
+    </script>
+    <script>(function () { function c() { var b = a.contentDocument || a.contentWindow.document; if (b) { var d = b.createElement('script'); d.innerHTML = "window.__CF$cv$params={r:'9853b247936f2538',t:'MTc1ODg5OTUxMy4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);"; b.getElementsByTagName('head')[0].appendChild(d) } } if (document.body) { var a = document.createElement('iframe'); a.height = 1; a.width = 1; a.style.position = 'absolute'; a.style.top = 0; a.style.left = 0; a.style.border = 'none'; a.style.visibility = 'hidden'; document.body.appendChild(a); if ('loading' !== document.readyState) c(); else if (window.addEventListener) document.addEventListener('DOMContentLoaded', c); else { var e = document.onreadystatechange || function () { }; document.onreadystatechange = function (b) { e(b); 'loading' !== document.readyState && (document.onreadystatechange = e, c()) } } } })();</script>
+</body>
+
+</html>
